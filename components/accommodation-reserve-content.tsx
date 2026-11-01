@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, CheckCircle, Loader2 } from 'lucide-react'
@@ -29,6 +29,17 @@ function useLoc() {
 
 type Step = 0 | 1 | 2
 
+/** YYYY-MM-DD in the visitor's local timezone. */
+function isoDate(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function addDays(iso: string, days: number) {
+  const d = new Date(`${iso}T12:00:00`)
+  d.setDate(d.getDate() + days)
+  return isoDate(d)
+}
+
 export function AccommodationReserveContent({
   hotelId,
   roomId,
@@ -53,6 +64,9 @@ export function AccommodationReserveContent({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  // Set after mount so SSR and client markup match
+  const [today, setToday] = useState('')
+  useEffect(() => setToday(isoDate(new Date())), [])
 
   const nights = useMemo(
     () => (arrival && departure ? nightsBetween(arrival, departure) : 0),
@@ -70,15 +84,54 @@ export function AccommodationReserveContent({
     getText('Confirmation', 'Confirm', 'Confirmación', 'تأكيد'),
   ]
 
-  const canNextStay =
-    guests >= 1 &&
-    guests <= room.maxGuests &&
-    Boolean(arrival) &&
-    Boolean(departure) &&
-    nights >= 1 &&
-    Boolean(meal)
+  const stayIssue = () => {
+    if (!arrival || !departure)
+      return getText(
+        'Choisissez vos dates d’arrivée et de départ.',
+        'Please select your arrival and departure dates.',
+        'Elige tus fechas de llegada y salida.',
+        'يرجى اختيار تاريخي الوصول والمغادرة.',
+      )
+    if (today && arrival < today)
+      return getText(
+        'La date d’arrivée est déjà passée.',
+        'The arrival date is in the past.',
+        'La fecha de llegada ya pasó.',
+        'تاريخ الوصول في الماضي.',
+      )
+    if (nights < 1)
+      return getText(
+        'Le départ doit être après l’arrivée.',
+        'Departure must be after arrival.',
+        'La salida debe ser posterior a la llegada.',
+        'يجب أن تكون المغادرة بعد الوصول.',
+      )
+    if (guests < 1 || guests > room.maxGuests)
+      return getText(
+        `Maximum ${room.maxGuests} personnes pour cette chambre.`,
+        `Maximum ${room.maxGuests} guests for this room.`,
+        `Máximo ${room.maxGuests} personas para esta habitación.`,
+        `الحد الأقصى ${room.maxGuests} أشخاص لهذه الغرفة.`,
+      )
+    if (!meal)
+      return getText('Choisissez une formule repas.', 'Please choose a meal plan.', 'Elige una pensión.', 'يرجى اختيار خطة الوجبات.')
+    return ''
+  }
 
-  const canNextDetails = name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  const detailsIssue = () => {
+    if (name.trim().length < 2)
+      return getText('Indiquez votre nom complet.', 'Please enter your full name.', 'Introduce tu nombre completo.', 'يرجى إدخال اسمك الكامل.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      return getText('Indiquez une adresse email valide.', 'Please enter a valid email address.', 'Introduce un email válido.', 'يرجى إدخال بريد إلكتروني صالح.')
+    return ''
+  }
+
+  // Next stays clickable and explains what's missing instead of silently doing nothing
+  const goNext = () => {
+    const issue = step === 0 ? stayIssue() : detailsIssue()
+    setError(issue)
+    if (!issue) setStep((s) => (s + 1) as Step)
+  }
 
   const submit = async () => {
     setBusy(true)
@@ -248,7 +301,13 @@ export function AccommodationReserveContent({
                       <input
                         type="date"
                         value={arrival}
-                        onChange={(e) => setArrival(e.target.value)}
+                        min={today || undefined}
+                        onChange={(e) => {
+                          const next = e.target.value
+                          setArrival(next)
+                          if (departure && next && departure <= next) setDeparture('')
+                          setError('')
+                        }}
                         className="mt-2 h-12 w-full rounded-2xl border border-[#5AA8FF]/20 bg-[#EAF4FF]/40 px-4 text-[#0046A4]"
                       />
                     </label>
@@ -259,7 +318,11 @@ export function AccommodationReserveContent({
                       <input
                         type="date"
                         value={departure}
-                        onChange={(e) => setDeparture(e.target.value)}
+                        min={arrival ? addDays(arrival, 1) : today ? addDays(today, 1) : undefined}
+                        onChange={(e) => {
+                          setDeparture(e.target.value)
+                          setError('')
+                        }}
                         className="mt-2 h-12 w-full rounded-2xl border border-[#5AA8FF]/20 bg-[#EAF4FF]/40 px-4 text-[#0046A4]"
                       />
                     </label>
@@ -395,20 +458,26 @@ export function AccommodationReserveContent({
               {error && <p className="text-sm font-medium text-red-600">{error}</p>}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  disabled={step === 0 || busy}
-                  onClick={() => setStep((s) => (s - 1) as Step)}
-                  className="btn-pill bg-transparent text-[#0046A4] ring-1 ring-[#5AA8FF]/25 disabled:opacity-40"
-                >
-                  {getText('Retour', 'Back', 'Atrás', 'رجوع')}
-                </button>
+                {step > 0 ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setError('')
+                      setStep((s) => (s - 1) as Step)
+                    }}
+                    className="btn-pill bg-white text-[#0046A4] ring-1 ring-[#0046A4]/20 hover:bg-[#EAF4FF] disabled:opacity-40"
+                  >
+                    {getText('Retour', 'Back', 'Atrás', 'رجوع')}
+                  </button>
+                ) : (
+                  <span />
+                )}
                 {step < 2 ? (
                   <button
                     type="button"
-                    disabled={step === 0 ? !canNextStay : !canNextDetails}
-                    onClick={() => setStep((s) => (s + 1) as Step)}
-                    className="btn-pill bg-[#5AA8FF] text-white hover:bg-[#2D7FF9] disabled:opacity-40"
+                    onClick={goNext}
+                    className="btn-pill bg-[#0046A4] text-white shadow-[0_10px_30px_rgba(0,70,164,0.25)] hover:bg-[#0057D1] disabled:opacity-40"
                   >
                     {getText('Suivant', 'Next', 'Siguiente', 'التالي')}
                     <ArrowRight className="h-4 w-4" />
@@ -418,7 +487,7 @@ export function AccommodationReserveContent({
                     type="button"
                     disabled={busy}
                     onClick={submit}
-                    className="btn-pill bg-[#5AA8FF] text-white hover:bg-[#2D7FF9] disabled:opacity-40"
+                    className="btn-pill bg-[#0046A4] text-white shadow-[0_10px_30px_rgba(0,70,164,0.25)] hover:bg-[#0057D1] disabled:opacity-40"
                   >
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     {getText('Envoyer la demande', 'Send request', 'Enviar solicitud', 'إرسال الطلب')}

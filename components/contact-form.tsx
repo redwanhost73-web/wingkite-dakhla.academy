@@ -44,6 +44,7 @@ export function ContactForm() {
   const [step, setStep] = useState<Step>(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const getText = (fr: string, en: string, es?: string, ar?: string) => {
     if (locale === 'fr') return fr
@@ -118,14 +119,35 @@ export function ContactForm() {
     getText('Votre message', 'Your message', 'Tu mensaje', 'رسالتك'),
   ]
 
-  const onSubmit = async (_data: ContactFormData) => {
+  const onSubmit = async (data: ContactFormData) => {
+    setSubmitError(null)
     setIsSubmitting(true)
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-    setIsSubmitting(false)
-    setIsSuccess(true)
-    reset()
-    setStep(0)
-    setTimeout(() => setIsSuccess(false), 5000)
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...data,
+          locale,
+        }),
+      })
+
+      const payload = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Unable to send your request.')
+      }
+
+      setIsSuccess(true)
+      reset()
+      setStep(0)
+      setTimeout(() => setIsSuccess(false), 5000)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your request.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const goNext = async () => {
@@ -306,46 +328,54 @@ export function ContactForm() {
       )}
 
       {/* Nav */}
-      <div className="flex gap-3 pt-1">
-        {step > 0 && (
-          <button
-            type="button"
-            onClick={goBack}
-            className="btn-pill-sm flex-1 border border-[#072A5A]/12 bg-white text-[#072A5A] hover:bg-[#DCEEFF]/50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {getText('Retour', 'Back', 'Atrás', 'رجوع')}
-          </button>
+      <div className="space-y-3 pt-1">
+        {submitError && (
+          <p className="rounded-[12px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+            {submitError}
+          </p>
         )}
 
-        {step < 2 ? (
-          <button
-            type="button"
-            onClick={goNext}
-            className="btn-pill-sm flex-[1.4] bg-[#0046A4] text-white shadow-[0_10px_30px_rgba(0,70,164,0.22)] hover:bg-[#0057D1]"
-          >
-            {getText('Continuer', 'Continue', 'Continuar', 'متابعة')}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-pill-sm flex-[1.4] bg-[#0046A4] text-white shadow-[0_10px_30px_rgba(0,70,164,0.25)] hover:bg-[#0057D1] disabled:pointer-events-none disabled:opacity-60"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {getText('Envoi…', 'Sending…', 'Enviando…', 'جاري الإرسال…')}
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4" />
-                {t('contact.form.submit')}
-              </>
-            )}
-          </button>
-        )}
+        <div className="flex gap-3">
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={goBack}
+              className="btn-pill-sm flex-1 border border-[#072A5A]/12 bg-white text-[#072A5A] hover:bg-[#DCEEFF]/50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {getText('Retour', 'Back', 'Atrás', 'رجوع')}
+            </button>
+          )}
+
+          {step < 2 ? (
+            <button
+              type="button"
+              onClick={goNext}
+              className="btn-pill-sm flex-[1.4] bg-[#0046A4] text-white shadow-[0_10px_30px_rgba(0,70,164,0.22)] hover:bg-[#0057D1]"
+            >
+              {getText('Continuer', 'Continue', 'Continuar', 'متابعة')}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn-pill-sm flex-[1.4] bg-[#0046A4] text-white shadow-[0_10px_30px_rgba(0,70,164,0.25)] hover:bg-[#0057D1] disabled:pointer-events-none disabled:opacity-60"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {getText('Envoi…', 'Sending…', 'Enviando…', 'جاري الإرسال…')}
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" />
+                  {t('contact.form.submit')}
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
     </form>
   )

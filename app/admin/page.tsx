@@ -27,7 +27,7 @@ const QUICK = [
   {
     href: '/admin/reservations',
     title: 'Reservations',
-    desc: 'Stay requests from Hébergement',
+    desc: 'Stays + contact requests',
     icon: BedDouble,
   },
   {

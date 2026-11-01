@@ -39,8 +39,9 @@ export function WhatsAppBubble() {
   )}`
 
   return (
+    // Wrapper ignores clicks so the hidden popup's box never blocks page content beneath it
     <div
-      className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3.5"
+      className="pointer-events-none fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3.5"
       style={{
         opacity: mounted ? 1 : 0,
         transform: mounted ? 'translateY(0)' : 'translateY(24px)',
@@ -117,7 +118,7 @@ export function WhatsAppBubble() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label="WhatsApp"
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_rgba(37,211,102,0.32)] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-105 hover:bg-[#1ebe5d] hover:shadow-[0_25px_60px_rgba(37,211,102,0.32)] active:scale-100"
+        className="pointer-events-auto relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_rgba(37,211,102,0.32)] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:scale-105 hover:bg-[#1ebe5d] hover:shadow-[0_25px_60px_rgba(37,211,102,0.32)] active:scale-100"
       >
         {/* Outer pulse ring */}
         <span className="absolute inset-0 rounded-full bg-[#25D366]/25" aria-hidden />
