@@ -11,7 +11,12 @@ import {
   EditableText,
   useEditableImageSrc,
 } from '@/components/edit-mode/editable'
-import { PACKAGES_COPY, type LocalizedText, type PackFeatureIcon } from '@/lib/packages'
+import {
+  PACKAGES_COPY,
+  SHOW_STAY_PACKAGES,
+  type LocalizedText,
+  type PackFeatureIcon,
+} from '@/lib/packages'
 import { packCoverFieldKey } from '@/lib/cms/content-lists'
 import type { Localized } from '@/lib/cms/types'
 
@@ -50,6 +55,8 @@ function PackCover({ packId, title, image }: { packId: string; title: string; im
 export function PackagesSection() {
   const { locale } = useTranslations()
   const { texts, packages } = useSiteConfig()
+
+  if (!SHOW_STAY_PACKAGES) return null
 
   return (
     <section

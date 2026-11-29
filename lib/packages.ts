@@ -26,6 +26,9 @@ export type Pack = {
   perks: LocalizedText[]
 }
 
+/** Temporary: hide stay packages on the public site. Flip to true to restore. */
+export const SHOW_STAY_PACKAGES = false
+
 const SOLO_BADGE: LocalizedText = {
   fr: 'Séjour Solo',
   en: 'Solo Stay',

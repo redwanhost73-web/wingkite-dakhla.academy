@@ -3,7 +3,12 @@ import { MEDIA_PACK } from '@/lib/media-pack'
 import { fromColumns, type Localized } from '@/lib/cms/types'
 import { createClient } from '@/lib/supabase/client'
 import { ACTIVITIES, type Activity, type LocalizedText } from '@/lib/activities'
-import { PACKAGES, type Pack } from '@/lib/packages'
+import { PACKAGES, SHOW_STAY_PACKAGES, type Pack } from '@/lib/packages'
+
+function publicPackages(packs: Pack[]): Pack[] {
+  if (!SHOW_STAY_PACKAGES) return []
+  return packs
+}
 import { mapActivityRow, mapPackRow } from '@/lib/cms/content-lists'
 import { packCoverFieldKey } from '@/lib/cms/content-lists'
 import { DEFAULT_GALLERY, mapGalleryRow, type GalleryItem } from '@/lib/gallery'
@@ -60,7 +65,7 @@ export function emptyCmsBundle(loaded = false): CmsBundle {
     mediaPack: defaultMediaPack(),
     whyChoose: [],
     activities: ACTIVITIES,
-    packages: PACKAGES,
+    packages: publicPackages(PACKAGES),
     gallery: DEFAULT_GALLERY,
     configured: Boolean(
       process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -204,10 +209,12 @@ export async function fetchCmsBundle(): Promise<CmsBundle> {
 
     // Always apply per-pack cover overrides from site_images, even if stay_packages
     // is empty and we are using code fallbacks.
-    base.packages = base.packages.map((pack) => {
-      const cover = imageByKey[packCoverFieldKey(pack.id)]
-      return cover ? { ...pack, image: cover } : pack
-    })
+    base.packages = publicPackages(
+      base.packages.map((pack) => {
+        const cover = imageByKey[packCoverFieldKey(pack.id)]
+        return cover ? { ...pack, image: cover } : pack
+      }),
+    )
 
     // Ignore missing-table errors until 007_gallery_items.sql is applied.
     if (!galleryRes.error && galleryRes.data?.length) {
