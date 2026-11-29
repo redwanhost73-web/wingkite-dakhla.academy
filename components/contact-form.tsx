@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label'
 import { PhoneInput } from '@/components/ui/phone-input'
 import { useTranslations } from '@/lib/i18n-context'
 import { cn } from '@/lib/utils'
+import { buildWhatsAppUrl, formatContactWhatsAppMessage, openWhatsApp } from '@/lib/whatsapp'
 
 const FIELD =
   'h-13 rounded-[16px] border-[#072A5A]/10 bg-white px-4 text-[#072A5A] shadow-none transition-[border-color,box-shadow] duration-300 focus-visible:border-[#0046A4]/40 focus-visible:ring-[3px] focus-visible:ring-[#0046A4]/12'
@@ -44,6 +45,7 @@ export function ContactForm() {
   const [step, setStep] = useState<Step>(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [waUrl, setWaUrl] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const getText = (fr: string, en: string, es?: string, ar?: string) => {
@@ -139,10 +141,17 @@ export function ContactForm() {
         throw new Error(payload?.error || 'Unable to send your request.')
       }
 
+      const message = formatContactWhatsAppMessage(data)
+      const url = buildWhatsAppUrl(message)
+      setWaUrl(url)
+      openWhatsApp(message)
       setIsSuccess(true)
       reset()
       setStep(0)
-      setTimeout(() => setIsSuccess(false), 5000)
+      setTimeout(() => {
+        setIsSuccess(false)
+        setWaUrl(null)
+      }, 12000)
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Unable to send your request.')
     } finally {
@@ -181,6 +190,21 @@ export function ContactForm() {
         <p className="text-body-lg font-semibold text-[#072A5A] mt-6">
           {t('contact.form.success')}
         </p>
+        {waUrl && (
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pill mt-6 bg-[#25D366] text-white hover:bg-[#1ebe57]"
+          >
+            {getText(
+              'Ouvrir WhatsApp',
+              'Open WhatsApp',
+              'Abrir WhatsApp',
+              'فتح واتساب',
+            )}
+          </a>
+        )}
       </div>
     )
   }

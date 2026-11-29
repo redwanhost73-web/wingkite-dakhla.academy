@@ -102,7 +102,9 @@ export async function fetchCmsBundle(): Promise<CmsBundle> {
       supabase.from('why_choose_items').select('*').eq('published', true).order('sort_order'),
       supabase.from('activities').select('*').eq('published', true).order('sort_order'),
       supabase.from('activity_media').select('*').order('sort_order'),
-      supabase.from('stay_packages').select('*').eq('published', true).order('sort_order'),
+      SHOW_STAY_PACKAGES
+        ? supabase.from('stay_packages').select('*').eq('published', true).order('sort_order')
+        : Promise.resolve({ data: null, error: null }),
       supabase.from('gallery_items').select('*').eq('published', true).order('sort_order'),
     ])
 

@@ -16,6 +16,7 @@ import {
 import { pickLocale } from '@/lib/cms/types'
 import { cn } from '@/lib/utils'
 import { PhoneInput } from '@/components/ui/phone-input'
+import { buildWhatsAppUrl, formatStayWhatsAppMessage, openWhatsApp } from '@/lib/whatsapp'
 
 function useLoc() {
   const { locale } = useTranslations()
@@ -64,6 +65,7 @@ export function AccommodationReserveContent({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  const [waUrl, setWaUrl] = useState<string | null>(null)
   // Set after mount so SSR and client markup match
   const [today, setToday] = useState('')
   useEffect(() => setToday(isoDate(new Date())), [])
@@ -160,6 +162,22 @@ export function AccommodationReserveContent({
         setBusy(false)
         return
       }
+      const message = formatStayWhatsAppMessage({
+        hotelName: pickLocale(hotel.name, locale),
+        roomName: pickLocale(room.name, locale),
+        arrival,
+        departure,
+        nights,
+        guests,
+        mealPlan: meal ? pickLocale(meal.name, locale) : mealPlan,
+        estimate: formatEuro(total, locale),
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim() || null,
+        notes: notes.trim() || null,
+      })
+      setWaUrl(buildWhatsAppUrl(message))
+      openWhatsApp(message)
       setDone(true)
     } catch {
       setError(getText('Échec réseau', 'Network error', 'Error de red', 'خطأ في الشبكة'))
@@ -185,12 +203,24 @@ export function AccommodationReserveContent({
               'استلم الفريق طلب إقامتك. سيتم التواصل معك لتأكيد التوفر.',
             )}
           </p>
-          <Link
-            href={`/${locale}/accommodation`}
-            className="btn-pill mt-8 inline-flex bg-[#5AA8FF] text-white hover:bg-[#2D7FF9]"
-          >
-            {getText('Retour hébergement', 'Back to accommodation', 'Volver al alojamiento', 'العودة للإقامة')}
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {waUrl && (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-pill inline-flex bg-[#25D366] text-white hover:bg-[#1ebe57]"
+              >
+                {getText('Ouvrir WhatsApp', 'Open WhatsApp', 'Abrir WhatsApp', 'فتح واتساب')}
+              </a>
+            )}
+            <Link
+              href={`/${locale}/accommodation`}
+              className="btn-pill inline-flex bg-[#5AA8FF] text-white hover:bg-[#2D7FF9]"
+            >
+              {getText('Retour hébergement', 'Back to accommodation', 'Volver al alojamiento', 'العودة للإقامة')}
+            </Link>
+          </div>
         </div>
       </div>
     )
