@@ -7,10 +7,13 @@ export function buildWhatsAppUrl(text: string) {
   return `https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(text)}`
 }
 
-/** Opens WhatsApp with a prefilled message (client-only). */
+/**
+ * Opens WhatsApp with a prefilled message (client-only).
+ * Uses same-tab navigation — mobile browsers block window.open() after async fetch.
+ */
 export function openWhatsApp(text: string) {
   if (typeof window === 'undefined') return
-  window.open(buildWhatsAppUrl(text), '_blank', 'noopener,noreferrer')
+  window.location.assign(buildWhatsAppUrl(text))
 }
 
 export function formatContactWhatsAppMessage(data: {

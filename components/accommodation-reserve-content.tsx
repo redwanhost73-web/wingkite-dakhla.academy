@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, CheckCircle, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 import { useTranslations } from '@/lib/i18n-context'
 import {
   formatEuro,
@@ -16,7 +16,7 @@ import {
 import { pickLocale } from '@/lib/cms/types'
 import { cn } from '@/lib/utils'
 import { PhoneInput } from '@/components/ui/phone-input'
-import { buildWhatsAppUrl, formatStayWhatsAppMessage, openWhatsApp } from '@/lib/whatsapp'
+import { formatStayWhatsAppMessage, openWhatsApp } from '@/lib/whatsapp'
 
 function useLoc() {
   const { locale } = useTranslations()
@@ -64,8 +64,6 @@ export function AccommodationReserveContent({
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
-  const [waUrl, setWaUrl] = useState<string | null>(null)
   // Set after mount so SSR and client markup match
   const [today, setToday] = useState('')
   useEffect(() => setToday(isoDate(new Date())), [])
@@ -162,68 +160,28 @@ export function AccommodationReserveContent({
         setBusy(false)
         return
       }
-      const message = formatStayWhatsAppMessage({
-        hotelName: pickLocale(hotel.name, locale),
-        roomName: pickLocale(room.name, locale),
-        arrival,
-        departure,
-        nights,
-        guests,
-        mealPlan: meal ? pickLocale(meal.name, locale) : mealPlan,
-        estimate: formatEuro(total, locale),
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone.trim() || null,
-        notes: notes.trim() || null,
-      })
-      setWaUrl(buildWhatsAppUrl(message))
-      openWhatsApp(message)
-      setDone(true)
+      // Same-tab redirect — automatic on mobile (popup would be blocked after fetch).
+      openWhatsApp(
+        formatStayWhatsAppMessage({
+          hotelName: pickLocale(hotel.name, locale),
+          roomName: pickLocale(room.name, locale),
+          arrival,
+          departure,
+          nights,
+          guests,
+          mealPlan: meal ? pickLocale(meal.name, locale) : mealPlan,
+          estimate: formatEuro(total, locale),
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim() || null,
+          notes: notes.trim() || null,
+        }),
+      )
+      return
     } catch {
       setError(getText('Échec réseau', 'Network error', 'Error de red', 'خطأ في الشبكة'))
     }
     setBusy(false)
-  }
-
-  if (done) {
-    return (
-      <div className="bg-[#EAF4FF] min-h-[70svh]">
-        <div className="container-editorial py-28 text-center" data-nav-theme="light">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white ring-1 ring-[#5AA8FF]/25">
-            <CheckCircle className="h-8 w-8 text-[#5AA8FF]" />
-          </span>
-          <h1 className="font-heading mt-6 text-section text-[#0046A4]">
-            {getText('Demande envoyée', 'Request sent', 'Solicitud enviada', 'تم إرسال الطلب')}
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-body-lg text-[#3D5A80]">
-            {getText(
-              'L’équipe a reçu votre demande de séjour. Vous serez contacté pour confirmer la disponibilité.',
-              'The team received your stay request. You’ll be contacted to confirm availability.',
-              'El equipo recibió tu solicitud. Te contactarán para confirmar disponibilidad.',
-              'استلم الفريق طلب إقامتك. سيتم التواصل معك لتأكيد التوفر.',
-            )}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {waUrl && (
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pill inline-flex bg-[#25D366] text-white hover:bg-[#1ebe57]"
-              >
-                {getText('Ouvrir WhatsApp', 'Open WhatsApp', 'Abrir WhatsApp', 'فتح واتساب')}
-              </a>
-            )}
-            <Link
-              href={`/${locale}/accommodation`}
-              className="btn-pill inline-flex bg-[#5AA8FF] text-white hover:bg-[#2D7FF9]"
-            >
-              {getText('Retour hébergement', 'Back to accommodation', 'Volver al alojamiento', 'العودة للإقامة')}
-            </Link>
-          </div>
-        </div>
-      </div>
-    )
   }
 
   return (
