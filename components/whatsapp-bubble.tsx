@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { useTranslations } from '@/lib/i18n-context'
 
-const WA_NUMBER = '212645762524'
+const WA_NUMBER = '212766910203'
 
 const WA_ICON = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

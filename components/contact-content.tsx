@@ -36,7 +36,7 @@ const ContactForm = dynamic(
 )
 
 const GOOGLE_REVIEW_URL = 'https://g.page/r/CYv3UKOLHTcQEBM/review'
-const WHATSAPP_NUMBER = '+212645762524'
+const WHATSAPP_NUMBER = '+212766910203'
 
 const loc = (fr: string, en: string, es: string, ar: string): Localized => ({ fr, en, es, ar })
 
@@ -74,7 +74,7 @@ export function ContactContent() {
       id: 'phone',
       icon: Phone,
       label: loc('Téléphone', 'Phone', 'Teléfono', 'الهاتف'),
-      value: loc('+212 645-762524', '+212 645-762524', '+212 645-762524', '+212 645-762524'),
+      value: loc('+212 766-910203', '+212 766-910203', '+212 766-910203', '+212 766-910203'),
       href: `tel:${WHATSAPP_NUMBER}`,
       external: false,
     },
@@ -110,7 +110,7 @@ export function ContactContent() {
     { icon: Facebook, href: 'https://facebook.com/wingkitedakhla', label: 'Facebook', color: '#1877F2' },
     { icon: Instagram, href: 'https://www.instagram.com/wing_kite_dakhla_academy', label: 'Instagram', color: '#E4405F' },
     { icon: Youtube, href: 'https://youtube.com/@wingkitedakhla', label: 'YouTube', color: '#FF0000' },
-    { icon: MessageCircle, href: 'https://wa.me/212645762524', label: 'WhatsApp', color: '#25D366' },
+    { icon: MessageCircle, href: 'https://wa.me/212766910203', label: 'WhatsApp', color: '#25D366' },
   ]
 
   const directions = [
@@ -424,7 +424,7 @@ export function ContactContent() {
 
               <Reveal delay={380} direction="left">
                 <a
-                  href={`https://wa.me/212645762524?text=${encodeURIComponent(whatsappPrefill)}`}
+                  href={`https://wa.me/212766910203?text=${encodeURIComponent(whatsappPrefill)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center gap-4 rounded-[24px] bg-[#25D366] p-6 text-white shadow-[0_10px_30px_rgba(37,211,102,0.28)] transition-all duration-[450ms] hover:-translate-y-1 hover:bg-[#20bd5a] hover:shadow-[0_25px_60px_rgba(37,211,102,0.28)]"

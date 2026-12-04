@@ -1,7 +1,7 @@
 /** School WhatsApp — digits only for wa.me / API links. */
-export const WHATSAPP_DIGITS = '212645762524'
+export const WHATSAPP_DIGITS = '212766910203'
 export const WHATSAPP_TEL = `+${WHATSAPP_DIGITS}`
-export const WHATSAPP_DISPLAY = '+212 645-762524'
+export const WHATSAPP_DISPLAY = '+212 766-910203'
 
 export function buildWhatsAppUrl(text: string) {
   return `https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(text)}`
