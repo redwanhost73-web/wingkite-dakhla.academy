@@ -184,7 +184,7 @@
     "info": {
       "title": "Onze gegevens",
       "address": { "label": "Adres", "value": "Lagune van Dakhla, Dakhla, Marokko" },
-      "phone": { "label": "Telefoon", "value": "+212 766 910 203" },
+      "phone": { "label": "Telefoon", "value": "+212 766-910203" },
       "email": { "label": "E-mail", "value": "contact@wingkitedakhla.com" },
       "hours": { "label": "Openingstijden", "value": "Elke dag: 9u - 18u" }
     },

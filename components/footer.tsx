@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { Facebook, Instagram, Youtube, Mail, Phone, MapPin, Star, ArrowUpRight } from 'lucide-react'
 import { useTranslations } from '@/lib/i18n-context'
 import { GOOGLE_MAPS_URL } from '@/lib/location'
+import { WHATSAPP_DISPLAY, WHATSAPP_TEL } from '@/lib/whatsapp'
 
 const logoUrl = '/Logo/Logo.png'
 
@@ -117,8 +118,8 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3.5 text-small text-white/65">
                 <Phone className="h-4 w-4 shrink-0 text-[#C9A66B]" />
-                <a href="tel:+212766910203" className="transition-colors duration-[450ms] hover:text-white">
-                  +212 766-910203
+                <a href={`tel:${WHATSAPP_TEL}`} className="transition-colors duration-[450ms] hover:text-white">
+                  {WHATSAPP_DISPLAY}
                 </a>
               </li>
               <li className="flex items-center gap-3.5 text-small text-white/65">

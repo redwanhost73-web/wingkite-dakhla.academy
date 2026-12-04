@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { useTranslations } from '@/lib/i18n-context'
-
-const WA_NUMBER = '212766910203'
+import { WHATSAPP_DIGITS } from '@/lib/whatsapp'
 
 const WA_ICON = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -29,7 +28,7 @@ export function WhatsAppBubble() {
     return () => clearTimeout(timer)
   }, [])
 
-  const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+  const waUrl = `https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(
     t(
       'Bonjour, je souhaite avoir des informations sur vos cours de wingfoil.',
       'Hello, I would like information about your wingfoil lessons.',

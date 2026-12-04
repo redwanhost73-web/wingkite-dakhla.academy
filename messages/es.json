@@ -189,7 +189,7 @@
     "info": {
       "title": "Nuestros datos",
       "address": { "label": "Dirección", "value": "Laguna de Dakhla, Dakhla, Marruecos" },
-      "phone": { "label": "Teléfono", "value": "+212 766 910 203" },
+      "phone": { "label": "Teléfono", "value": "+212 766-910203" },
       "email": { "label": "Email", "value": "contact@wingkitedakhla.com" },
       "hours": { "label": "Horario", "value": "Todos los días: 9h - 18h" }
     },

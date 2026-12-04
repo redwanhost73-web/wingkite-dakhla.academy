@@ -3,6 +3,7 @@
 import { useTranslations } from '@/lib/i18n-context'
 import { Shield, Eye, Database, Lock, Mail, RefreshCw, Globe, UserCheck } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
+import { WHATSAPP_DISPLAY } from '@/lib/whatsapp'
 
 export function PrivacyContent() {
   const { locale } = useTranslations()
@@ -116,10 +117,10 @@ export function PrivacyContent() {
         'التواصل والشكاوى'
       ),
       content: getText(
-        `Pour toute question concernant cette politique de confidentialité, ou pour exercer vos droits, vous pouvez nous contacter :\n\n• Par e-mail : wingkitedakhla@gmail.com\n• Par téléphone : +212 766 910 203\n• Par courrier : Wing Kite Dakhla Academy, Lagon de Dakhla, Dakhla, Maroc\n\nSi vous estimez que vos droits ne sont pas respectés, vous avez également le droit d'introduire une réclamation auprès de l'autorité de contrôle compétente de votre pays.`,
-        `For any questions regarding this privacy policy, or to exercise your rights, you can contact us:\n\n• By email: wingkitedakhla@gmail.com\n• By phone: +212 766 910 203\n• By mail: Wing Kite Dakhla Academy, Dakhla Lagoon, Dakhla, Morocco\n\nIf you believe your rights are not being respected, you also have the right to file a complaint with the competent supervisory authority in your country.`,
-        `Para cualquier pregunta sobre esta política de privacidad, o para ejercer sus derechos, puede contactarnos:\n\n• Por correo electrónico: wingkitedakhla@gmail.com\n• Por teléfono: +212 766 910 203\n• Por correo postal: Wing Kite Dakhla Academy, Laguna de Dakhla, Dakhla, Marruecos\n\nSi considera que sus derechos no están siendo respetados, también tiene derecho a presentar una reclamación ante la autoridad de control competente de su país.`,
-        `لأي أسئلة تتعلق بسياسة الخصوصية هذه، أو لممارسة حقوقك، يمكنك التواصل معنا:\n\n• عبر البريد الإلكتروني: wingkitedakhla@gmail.com\n• عبر الهاتف: +212 766 910 203\n• عبر البريد: أكاديمية وينج كايت الداخلة، بحيرة الداخلة، الداخلة، المغرب\n\nإذا كنت تعتقد أن حقوقك غير محترمة، فلديك أيضاً الحق في تقديم شكوى إلى السلطة الرقابية المختصة في بلدك.`
+        `Pour toute question concernant cette politique de confidentialité, ou pour exercer vos droits, vous pouvez nous contacter :\n\n• Par e-mail : wingkitedakhla@gmail.com\n• Par téléphone : ${WHATSAPP_DISPLAY}\n• Par courrier : Wing Kite Dakhla Academy, Lagon de Dakhla, Dakhla, Maroc\n\nSi vous estimez que vos droits ne sont pas respectés, vous avez également le droit d'introduire une réclamation auprès de l'autorité de contrôle compétente de votre pays.`,
+        `For any questions regarding this privacy policy, or to exercise your rights, you can contact us:\n\n• By email: wingkitedakhla@gmail.com\n• By phone: ${WHATSAPP_DISPLAY}\n• By mail: Wing Kite Dakhla Academy, Dakhla Lagoon, Dakhla, Morocco\n\nIf you believe your rights are not being respected, you also have the right to file a complaint with the competent supervisory authority in your country.`,
+        `Para cualquier pregunta sobre esta política de privacidad, o para ejercer sus derechos, puede contactarnos:\n\n• Por correo electrónico: wingkitedakhla@gmail.com\n• Por teléfono: ${WHATSAPP_DISPLAY}\n• Por correo postal: Wing Kite Dakhla Academy, Laguna de Dakhla, Dakhla, Marruecos\n\nSi considera que sus derechos no están siendo respetados, también tiene derecho a presentar una reclamación ante la autoridad de control competente de su país.`,
+        `لأي أسئلة تتعلق بسياسة الخصوصية هذه، أو لممارسة حقوقك، يمكنك التواصل معنا:\n\n• عبر البريد الإلكتروني: wingkitedakhla@gmail.com\n• عبر الهاتف: ${WHATSAPP_DISPLAY}\n• عبر البريد: أكاديمية وينج كايت الداخلة، بحيرة الداخلة، الداخلة، المغرب\n\nإذا كنت تعتقد أن حقوقك غير محترمة، فلديك أيضاً الحق في تقديم شكوى إلى السلطة الرقابية المختصة في بلدك.`
       ),
     },
   ]

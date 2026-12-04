@@ -23,6 +23,7 @@ import { PageHero } from '@/components/page-hero'
 import { Reveal } from '@/components/reveal'
 import { LocationMapLazy } from '@/components/location-map-lazy'
 import { GOOGLE_MAPS_URL, SCHOOL_NAME } from '@/lib/location'
+import { buildWhatsAppUrl, WHATSAPP_DISPLAY, WHATSAPP_DIGITS, WHATSAPP_TEL } from '@/lib/whatsapp'
 import { EditableLink, EditableText, useEditableTextValue } from '@/components/edit-mode/editable'
 import type { Localized } from '@/lib/cms/types'
 
@@ -36,7 +37,6 @@ const ContactForm = dynamic(
 )
 
 const GOOGLE_REVIEW_URL = 'https://g.page/r/CYv3UKOLHTcQEBM/review'
-const WHATSAPP_NUMBER = '+212766910203'
 
 const loc = (fr: string, en: string, es: string, ar: string): Localized => ({ fr, en, es, ar })
 
@@ -74,8 +74,8 @@ export function ContactContent() {
       id: 'phone',
       icon: Phone,
       label: loc('Téléphone', 'Phone', 'Teléfono', 'الهاتف'),
-      value: loc('+212 766-910203', '+212 766-910203', '+212 766-910203', '+212 766-910203'),
-      href: `tel:${WHATSAPP_NUMBER}`,
+      value: loc(WHATSAPP_DISPLAY, WHATSAPP_DISPLAY, WHATSAPP_DISPLAY, WHATSAPP_DISPLAY),
+      href: `tel:${WHATSAPP_TEL}`,
       external: false,
     },
     {
@@ -110,7 +110,7 @@ export function ContactContent() {
     { icon: Facebook, href: 'https://facebook.com/wingkitedakhla', label: 'Facebook', color: '#1877F2' },
     { icon: Instagram, href: 'https://www.instagram.com/wing_kite_dakhla_academy', label: 'Instagram', color: '#E4405F' },
     { icon: Youtube, href: 'https://youtube.com/@wingkitedakhla', label: 'YouTube', color: '#FF0000' },
-    { icon: MessageCircle, href: 'https://wa.me/212766910203', label: 'WhatsApp', color: '#25D366' },
+    { icon: MessageCircle, href: `https://wa.me/${WHATSAPP_DIGITS}`, label: 'WhatsApp', color: '#25D366' },
   ]
 
   const directions = [
@@ -424,7 +424,7 @@ export function ContactContent() {
 
               <Reveal delay={380} direction="left">
                 <a
-                  href={`https://wa.me/212766910203?text=${encodeURIComponent(whatsappPrefill)}`}
+                  href={buildWhatsAppUrl(whatsappPrefill)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center gap-4 rounded-[24px] bg-[#25D366] p-6 text-white shadow-[0_10px_30px_rgba(37,211,102,0.28)] transition-all duration-[450ms] hover:-translate-y-1 hover:bg-[#20bd5a] hover:shadow-[0_25px_60px_rgba(37,211,102,0.28)]"
